@@ -70,6 +70,7 @@ export default function Next({ onNavigate }: Props) {
               {/* 2行目に色の帯 */}
               <span className="bg-[linear-gradient(transparent_45%,#f0c4bd_45%)] px-1 -mx-1">{S.titleLines[1]}</span>
             </h1>
+            {S.subtitle && <p className="mt-2 text-[13px] font-bold text-ink/60 md:text-[14px]">{S.subtitle}</p>}
 
             <dl className="mt-6 border-t border-dashed border-ink/60 text-[14px]">
               <div className="flex items-baseline gap-6 border-b border-dashed border-ink/60 py-3.5">
@@ -89,7 +90,8 @@ export default function Next({ onNavigate }: Props) {
           </div>
 
           {/* 右（スマホでは上）：ADMIT ONE とキービジュアル */}
-          <div className="border-b border-dashed border-ink bg-cream px-8 py-6 md:w-[270px] md:shrink-0 md:border-b-0 md:border-l-2 md:py-8">
+          {/* PC では「ADMIT ONE」と画像のまとまりを、欄の上下の真ん中に置く（上下の余白をそろえる） */}
+          <div className="border-b border-dashed border-ink bg-cream px-8 py-6 md:flex md:w-[270px] md:shrink-0 md:flex-col md:justify-center md:border-b-0 md:border-l-2 md:py-8">
             <p className="text-center font-mono text-[11px] tracking-[0.35em]">ADMIT ONE</p>
             <button
               onClick={() => setZoomed(S.keyVisual)}
@@ -109,6 +111,7 @@ export default function Next({ onNavigate }: Props) {
             {[
               ['演目', 'program'],
               ['タイムテーブル', 'schedule'],
+              ...(S.prices.length > 0 ? [['料金', 'price']] : []),
               ...(S.perk ? [['特典', 'perk']] : []),
               ['会場', 'access'],
             ].map(([label, id]) => (
@@ -139,12 +142,18 @@ export default function Next({ onNavigate }: Props) {
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div className="flex-1">
-                  <h3 className="font-display text-[18px] leading-snug md:text-[20px]">{p.title}</h3>
+                  <h3 className="whitespace-pre-line font-display text-[18px] leading-snug md:text-[20px]">{p.title}</h3>
                   {p.credit && <p className="mt-1.5 text-[12px] font-bold text-ink/60">{p.credit}</p>}
                   {p.text && <p className="mt-3 text-sm leading-loose text-ink/80 whitespace-pre-line">{p.text}</p>}
                 </div>
               </li>
             ))}
+            {/* 演目が空 [] のときは COMING SOON */}
+            {S.programs.length === 0 && (
+              <li className="border-b border-dashed border-ink/40 py-10 text-center font-display text-[24px] tracking-wider text-ink/30 md:text-[28px]">
+                COMING SOON
+              </li>
+            )}
           </ol>
         </div>
       </section>
@@ -155,6 +164,37 @@ export default function Next({ onNavigate }: Props) {
           <Eyebrow>SCHEDULE</Eyebrow>
           <Heading>タイムテーブル</Heading>
 
+          {/* 1日だけのとき：横幅いっぱいの1枚のカードで、日付を大きく見せる */}
+          {S.schedule.length === 1 ? (
+            <div className="mt-7 flex flex-col overflow-hidden rounded-md border border-ink bg-paper sm:flex-row">
+              {/* 左：大きい日付 */}
+              <div className="flex items-baseline gap-3 bg-ink px-6 py-6 text-paper sm:w-[260px] sm:shrink-0 sm:flex-col sm:items-start sm:justify-center sm:gap-1 sm:px-8 sm:py-8">
+                <span className="font-mono text-[11px] tracking-[0.3em] text-mustard">ONE DAY ONLY</span>
+                <span className="font-display text-[40px] leading-none md:text-[52px]">{S.schedule[0].date}</span>
+                <span className="text-[13px] font-bold">{S.schedule[0].weekday}</span>
+              </div>
+              {/* 右：開演時間・開場・上演時間 */}
+              <div className="flex-1 px-6 py-5 sm:px-8 sm:py-7">
+                <ul>
+                  {S.schedule[0].times.map((t, j) => (
+                    <li key={j} className="border-b border-dashed border-ink/30 pb-3 font-mono text-[22px] md:text-[26px]">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <dl className="mt-4 space-y-2 text-[13px]">
+                  <div className="flex gap-4">
+                    <dt className="w-10 shrink-0 font-bold text-curtain">開場</dt>
+                    <dd className="text-ink/80">{S.doorsOpen}</dd>
+                  </div>
+                  <div className="flex gap-4">
+                    <dt className="w-10 shrink-0 font-bold text-curtain">上演</dt>
+                    <dd className="text-ink/80">{S.duration.replace(/^上演時間[:：]\s*/, '')}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          ) : (
           <div className="mt-7 grid gap-4 md:grid-cols-2 md:gap-5">
             {S.schedule.map((day, i) => (
               <div key={day.date} className="overflow-hidden rounded-md border border-ink bg-paper">
@@ -176,13 +216,51 @@ export default function Next({ onNavigate }: Props) {
               </div>
             ))}
           </div>
+          )}
 
-          <p className="mt-5 text-[12px] text-ink/70">
-            <span className="hidden md:inline">{S.duration}</span>
-            <span className="md:hidden">{S.doorsOpen}／{S.duration}</span>
-          </p>
+          {/* 2日以上のときだけ、カードの下に上演時間などを書く（1日のときはカードの中に入れている） */}
+          {S.schedule.length > 1 && (
+            <p className="mt-5 text-[12px] text-ink/70">
+              <span className="hidden md:inline">{S.duration}</span>
+              <span className="md:hidden">{S.doorsOpen}／{S.duration}</span>
+            </p>
+          )}
         </div>
       </section>
+
+      {/* ---------- 料金（特典の欄と同じ形：黒い背景にチケット形のカード） ---------- */}
+      {S.prices.length > 0 && (
+        <section id="price" className="scroll-mt-20 border-t border-ink/40 bg-ink text-paper">
+          <div className="container-site py-12 md:flex md:gap-12 md:py-16">
+            <div className="md:w-[180px] md:shrink-0">
+              <p className="eyebrow text-mustard">TICKET</p>
+              <h2 className="mt-2 font-display text-[24px] md:text-[28px]">料金</h2>
+            </div>
+
+            <div className="mt-6 flex-1 md:mt-1">
+              <div className="flex overflow-hidden rounded-md border border-paper/80 bg-paper text-ink shadow-[5px_5px_0_0_#e8b84a]">
+                <div className="flex-1 px-5 py-6 md:px-7">
+                  <h3 className="font-display text-[20px] md:text-[22px]">チケット</h3>
+                  <ul className="mt-4 border-t border-dashed border-ink/50">
+                    {S.prices.map((p) => (
+                      <li key={p.name} className="flex items-baseline gap-3 border-b border-dashed border-ink/50 py-3">
+                        <span className="text-curtain" aria-hidden>◆</span>
+                        <span className="flex-1 text-[14px] font-bold">{p.name}</span>
+                        <span className="font-mono text-[13px] font-bold text-ink/80">{p.price}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <TicketButton className="mt-6" />
+                </div>
+                {/* 右端の半券（スマホでは隠す） */}
+                <div className="hidden w-[90px] shrink-0 flex-col items-center justify-center border-l-2 border-dashed border-ink bg-cream sm:flex">
+                  <span className="font-mono text-[10px] tracking-[0.3em] [writing-mode:vertical-rl]">ADMIT ONE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------- 特典（応援チケット） ---------- */}
       {S.perk && (

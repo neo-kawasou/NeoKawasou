@@ -51,7 +51,8 @@ function StageCard({ stage, onOpen, showDetailLink }: { stage: Stage; onOpen: ()
             <span className="font-display text-xl text-paper">{no(stage.no)}</span>
             <StatusTag status={stage.status} />
           </div>
-          <p className="mt-1.5 text-sm font-bold text-paper">{stage.title}</p>
+          <p className="mt-1.5 whitespace-pre-line text-sm font-bold text-paper">{stage.title}</p>
+          {stage.subtitle && <p className="mt-0.5 text-[11px] text-paper/70">{stage.subtitle}</p>}
           <p className="mt-1 text-xs text-paper/60">{stage.info}</p>
         </div>
       </div>
@@ -81,7 +82,8 @@ function StageCard({ stage, onOpen, showDetailLink }: { stage: Stage; onOpen: ()
           <span className="font-display text-xl">{no(stage.no)}</span>
           <StatusTag status={stage.status} />
         </div>
-        <p className="mt-1.5 text-sm font-bold">{stage.title}</p>
+        <p className="mt-1.5 whitespace-pre-line text-sm font-bold">{stage.title}</p>
+        {stage.subtitle && <p className="mt-0.5 text-[11px] text-ink/60">{stage.subtitle}</p>}
         <p className="mt-1 font-mono text-[11px] text-ink/60">{stage.info}</p>
         {showDetailLink && (
           <p className="mt-3 text-[12px] font-bold text-curtain">
@@ -103,7 +105,7 @@ function ProgramItem({ no, program }: { no: number; program: Program }) {
     <>
       <span className="font-display text-base leading-none text-curtain">{String(no).padStart(2, '0')}</span>
       <span className="flex-1">
-        <span className="block font-display text-[15px] md:text-[16px] leading-snug">{program.title}</span>
+        <span className="block whitespace-pre-line font-display text-[15px] md:text-[16px] leading-snug">{program.title}</span>
         {program.credit && <span className="mt-1 block text-[12px] font-bold text-ink/60">{program.credit}</span>}
       </span>
     </>
@@ -205,7 +207,9 @@ function StageDetail({ stage, onClose, onNavigate }: { stage: Stage; onClose: ()
           </div>
 
           {stage.genre && <p className="mt-2 text-[12px] font-bold text-curtain">{stage.genre}</p>}
-          <h3 className="mt-2 font-display text-2xl md:text-[32px] leading-snug">{stage.name ?? stage.title}</h3>
+          <h3 className="mt-2 whitespace-pre-line font-display text-2xl md:text-[32px] leading-snug">{stage.name ?? stage.title}</h3>
+          {/* サブタイトル（読みがななど）は小さく */}
+          {stage.subtitle && <p className="mt-1 text-[13px] md:text-[14px] text-ink/60">{stage.subtitle}</p>}
 
           {rows.length > 0 && (
             <dl className="mt-6 border-t border-dashed border-ink/50 text-[14px] md:text-[15px]">
@@ -221,14 +225,21 @@ function StageDetail({ stage, onClose, onNavigate }: { stage: Stage; onClose: ()
           {stage.story && <p className="mt-6 text-[14px] md:text-[15px] leading-loose whitespace-pre-line text-ink/80">{stage.story}</p>}
 
           {/* 演目（タイトルを押すと、その作品のあらすじだけが開く） */}
-          {stage.programs && stage.programs.length > 0 && (
+          {/* programs が空 [] のときは、演目が決まっていないので COMING SOON */}
+          {stage.programs && (
             <div className="mt-6">
               <p className="eyebrow text-ink/60">PROGRAM</p>
-              <ol className="mt-1">
-                {stage.programs.map((p, i) => (
-                  <ProgramItem key={i} no={i + 1} program={p} />
-                ))}
-              </ol>
+              {stage.programs.length > 0 ? (
+                <ol className="mt-1">
+                  {stage.programs.map((p, i) => (
+                    <ProgramItem key={i} no={i + 1} program={p} />
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-2 rounded border border-dashed border-ink/40 py-4 text-center font-display text-[18px] tracking-wider text-ink/35">
+                  COMING SOON
+                </p>
+              )}
             </div>
           )}
 

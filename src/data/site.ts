@@ -19,7 +19,7 @@ export const CONTACT_EMAIL = 'neokawasou@gmail.com'
 export const CONTACT_TYPES = ['公演・チケットについて', 'ネオ・カワソウについて', 'その他']
 
 // スマホメニューの下に出す、今の公演へのボタン
-export const CURRENT_STAGE_LABEL = '第二回公演『放課後クリエイタァズ』'
+export const CURRENT_STAGE_LABEL = '第三回公演『THE BEDTIME STORIES』'
 
 // ネオ・カワソウについて（トップページと紹介ページで使う）
 export const ABOUT_TEXT = '2025年9月に結成された、とある高校演劇部のOG・OBを主軸に構成された演劇集団'
@@ -33,7 +33,7 @@ export type Slide = {
 }
 
 export const SLIDES: Slide[] = [
-  { title: '第二回公演 放課後クリエイタァズ', image: img('第二回公演スライド.png'), page: 'next' },
+  { title: '第三回公演 THE BEDTIME STORIES', image: img('第三回公演スライド.png'), page: 'next' },
   { title: 'Instagram', image: img('インスタスライド.png'), href: SNS.instagram.href },
   { title: 'X', image: img('Xスライド.png'), href: SNS.x.href },
 ]
@@ -100,12 +100,18 @@ export const SECOND_STAGE_PROGRAMS: Program[] = [
   },
 ]
 
+export const THIRD_STAGE_PROGRAMS: Program[] = [
+  { title: '演目のタイトル', text: 'あらすじ' },
+]
+
+
 // これまでの公演（新しい公演はいちばん下に足す）
 export type StageStatus = '終演' | '上演予定' | '準備中'
 
 export type Stage = {
   no: number
   title: string // カードに出すタイトル
+  subtitle?: string // タイトルの下に小さく出す（読みがななど）
   status: StageStatus
   info: string // 時期や会場など、カードのタイトルの下に出す1行
   image?: string // 公演写真・キービジュアル（なければ仮の枠）
@@ -118,7 +124,7 @@ export type Stage = {
   venue?: string
   cast?: string
   story?: string
-  programs?: Program[] // 演目（あらすじの代わりに、作品ごとに並べる）
+  programs?: Program[] // 演目（あらすじの代わりに、作品ごとに並べる）。空 [] なら「COMING SOON」
   gallery?: string[] // 公演写真（何枚でも）
 }
 
@@ -139,59 +145,58 @@ export const STAGES: Stage[] = [
   {
     no: 2,
     title: '放課後クリエイタァズ',
-    status: '上演予定',
+    status: '終演',
     info: '2026.11 / JOY JOY THEATER',
     image: img('第二回公演.png'),
-    page: 'next',
     date: '2026年11月21日（土）〜 22日（日）',
     venue: 'JOY JOY THEATER',
     programs: SECOND_STAGE_PROGRAMS,
     gallery: [],
   },
-  { no: 3, title: '第三回公演', status: '準備中', info: '詳細は近日公開' },
+  {
+    no: 3,
+    title: 'THE BEDTIME STORIES',
+    subtitle: '-ザ・ベッドタイム・ストーリーズ-',
+    status: '上演予定',
+    info: '2027.03 / 北池袋新生館シアター',
+    image: img('第三回公演.png'),
+    page: 'next',
+    date: '2027年3月28日（日）15:00',
+    venue: '北池袋新生館シアター',
+    programs: [], // 演目が決まるまでは空 [] にしておくと「COMING SOON」と表示される
+    gallery: [],
+  },
 ]
 
 // 次回公演ページの中身（[ ] の部分は決まったら書き換える）
 export const NEXT_STAGE = {
-  label: 'ネオ・カワソウ 第二回公演', // タイトル上のハンコ風ラベル
-  labelShort: '第二回公演', // スマホ用
-  titleLines: ['放課後', 'クリエイタァズ'], // 2行目に色の帯がつく
-  date: '2026年 11月21日（土）〜 22日（日）',
-  dateShort: '2026.11.21（土）〜 22（日）', // スマホ用
-  venue: 'JOY JOY THEATER',
-  keyVisual: img('第二回公演.png'),
-  ticketUrl: 'https://forms.gle/6dyEoftm4mx9zMix5', // チケット予約フォームのURL（空にするとボタンが「準備中」になる）
+  label: 'ネオ・カワソウ 第三回公演', // タイトル上のハンコ風ラベル
+  labelShort: '第三回公演', // スマホ用
+  titleLines: ['THE BEDTIME', 'STORIES'], // 2行目に色の帯がつく
+  subtitle: '-ザ・ベッドタイム・ストーリーズ-', // タイトルの下に小さく出す（空 '' なら出さない）
+  date: '2027年 3月28日（日）15:00',
+  dateShort: '2027.3.28（日）15:00', // スマホ用
+  venue: '北池袋新生館シアター',
+  // 料金（日時・会場の下に並ぶ。不要なら [] にする）
+  prices: [
+    { name: '一般', price: '2,500円' },
+    { name: '応援チケット', price: '3,000円' },
+    { name: 'U-22', price: '2,000円' },
+    { name: '演劇祭リピーター', price: '1,000円' },
+  ],
+  keyVisual: img('第三回公演.png'),
+  ticketUrl: '', // チケット予約フォームのURL（空の間はボタンが「準備中」になる）
 
-  // 演目（下の SECOND_STAGE_PROGRAMS に書く。これまでの公演の詳細にも同じものが出る）
-  programs: SECOND_STAGE_PROGRAMS,
+  // 演目（決まるまでは空 [] にしておくと「COMING SOON」と表示される）
+  programs: [] as Program[],
 
   // タイムテーブル（1日目は黒、2日目は赤）
-  schedule: [
-    { date: '11.21', weekday: '土曜日', short: '土', times: ['[開演 17:00]'] },
-    { date: '11.22', weekday: '日曜日', short: '日', times: ['[開演 11:00]'] },
-  ],
-  doorsOpen: '開場は開演の30分前',
-  duration: '上演時間：約90分（予定）',
+  schedule: [{ date: '3.28', weekday: '日曜日', short: '日', times: ['開演 15:00'] }],
+  doorsOpen: '開場時間は決まり次第お知らせします',
+  duration: '上演時間：ネオ・カワソウの上演は30分程度（予定）',
 
-  // 特典（応援チケット）。表示したくないときは perk: null にする
-  perk: {
-    name: '応援チケット', // 欄の見出し
-    lead: '本公演はフリーカンパ制（基本無料）です。応援したいと思っていただけた方に向けて、ささやかなお礼が付いた応援チケットをご用意しています。',
-    // 特典の一覧（行を足せば増える。price を空 '' にすると値段は出ない。note は名前の下に出る1行の説明）
-    // image は見本画像：public/images/ に置いて img('ファイル名') と書く。空 '' なら画像なし
-    items: [
-      { name: 'ロゴステッカー', price: '500円', note: '各所で使っているオシャレなネオのロゴステッカー', image: '' },
-      { name: 'ポストカード①', price: '1000円', note: '今回の素敵な公演チラシのポストカード', image: '' },
-      { name: 'ポストカード②', price: '1000円', note: '演者の写真を卒アル風にまとめました', image: '' },
-      { name: '演劇部冊子「斉藤の創作ノート」', price: '1000円', note: '劇中劇の舞台裏を描いたコピー本', image: '' },
-      { name: '『夢』ブックカバー', price: '1000円', note: '作中に登場する重要な小道具を貴方の手に', image: '' },
-      { name: 'デジタルパンフレット', price: '1000円', note: '二作品のあらすじや登場人物の説明、役者インタビューに加えて、書き下ろしの後日談を掲載', image: '' },
-      { name: '当日撮影券', price: '1000円', note: 'ご自身のスマホでお好きなメンバーと一緒に記念撮影', image: '' },
-    ],
-    // まとめ買い（いちばん下に目立たせて出す。不要なら set: null）
-    set: { name: '全部セット', price: '5000円', note: '上記全部盛りで1500円お買い得!!' },
-    howTo: '購入方法：当日受付にてお申し付けください、ご覧いただいた後でもご購入可能です', // 買い方
-  } as {
+  // 特典（応援チケット）。内容が決まったら書く。表示したくないときは null
+  perk: null as {
     name: string
     lead: string
     items: { name: string; price: string; note?: string; image?: string }[]
@@ -200,19 +205,16 @@ export const NEXT_STAGE = {
   } | null,
 
   access: {
-    name: 'JOY JOY THEATER',
-    address: '〒176-0002 東京都練馬区桜台１丁目２−８ 地下一階',
-    station: [
-      '◎桜台・新桜台駅から徒歩約3分', 
-      '◎練馬駅から徒歩約10分',
-    ].join('\n'),
-    // Googleマップで検索する言葉（住所が決まったら住所にすると正確）
-    mapQuery: 'JOY JOY THEATER',
+    name: '北池袋新生館シアター',
+    address: '東京都豊島区池袋本町1-37-8 中村ビル2F',
+    station: ['◎北池袋駅より徒歩1分', '◎板橋駅より徒歩10分'].join('\n'),
+    // Googleマップで検索する言葉（住所にすると正確）
+    mapQuery: '東京都豊島区池袋本町1-37-8',
   },
 
   notes: [
-    '本公演はフリーカンパ制（基本無料）です。',
-    'ですが、見に来てくださる皆様が応援したいと思った際には、ささやかなお礼が付きます応援チケットもございますのでご検討いただければと思います。',
+    '本公演は「名前のない演劇祭E」での、他団体との合同出演です。',
+    'ネオ・カワソウの上演は30分程度です。',
   ],
 }
 
@@ -221,15 +223,21 @@ export const NEXT_STAGE = {
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'チケットはどうやって予約できますか？',
-    // [こちら](URL) の「こちら」がリンクになる。URL は次回公演の予約フォームを自動で使う
-    a: `公演ごとのチケット注文フォームからご予約いただけます。第二回公演のフォームは[こちら](${NEXT_STAGE.ticketUrl})から。`,
+    // 次回公演の設定（NEXT_STAGE）から自動で作る：予約フォームがあれば「こちら」がリンクになる
+    a: NEXT_STAGE.ticketUrl
+      ? `公演ごとのチケット注文フォームからご予約いただけます。${NEXT_STAGE.labelShort}のフォームは[こちら](${NEXT_STAGE.ticketUrl})から。`
+      : `公演ごとのチケット注文フォームからご予約いただけます。${NEXT_STAGE.labelShort}の予約受付は、決まり次第お知らせします。`,
   },
   {
     q: '料金はいくらですか？',
-    a: '本公演はフリーカンパ制（基本無料）です。応援したいと思っていただけた方には、ささやかなお礼が付いた応援チケットもご用意しています。',
+    // 次回公演の料金（NEXT_STAGE.prices）から自動で作る
+    a:
+      NEXT_STAGE.prices.length > 0
+        ? [`${NEXT_STAGE.labelShort}の料金は次のとおりです。`, ...NEXT_STAGE.prices.map((p) => `・${p.name}　${p.price}`)].join('\n')
+        : `${NEXT_STAGE.labelShort}の料金は、決まり次第お知らせします。`,
   },
-  {
-    q: '応援チケットの支払い方法は？',
-    a: '当日、現地で現金でお支払いいただく形になります。オンライン決済はございません。',
-  },
+  // {
+  //   q: '応援チケットの支払い方法は？',
+  //   a: '当日、現地で現金でお支払いいただく形になります。オンライン決済はございません。',
+  // },
 ]
