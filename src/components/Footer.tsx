@@ -7,6 +7,9 @@ type Props = {
   compact?: boolean // トップ以外のページは1行の小さいフッター
 }
 
+// © の年：ページを開いた時点の年を自動で出す
+const YEAR = new Date().getFullYear()
+
 const linkClass = 'text-[13px] text-paper/90 hover:text-mustard transition-colors text-left'
 
 function SnsCircles() {
@@ -47,7 +50,7 @@ export function Footer({ onNavigate, compact = false }: Props) {
             </ul>
             <SnsCircles />
           </div>
-          <p className="mt-8 border-t border-paper/15 pt-5 text-[11px] text-paper/70">© 2026 ネオ・カワソウ</p>
+          <p className="mt-8 border-t border-paper/15 pt-5 text-[11px] text-paper/70">© {YEAR} ネオ・カワソウ</p>
         </div>
       </footer>
     )
@@ -93,7 +96,7 @@ export function Footer({ onNavigate, compact = false }: Props) {
         </div>
 
         <div className="mt-10 flex items-center justify-between border-t border-paper/15 pt-5">
-          <p className="text-[11px] text-paper/70">© 2026 ネオ・カワソウ</p>
+          <p className="text-[11px] text-paper/70">© {YEAR} ネオ・カワソウ</p>
           <button onClick={toTop} className="hidden md:block font-mono text-[11px] tracking-wider hover:text-mustard transition-colors">
             PAGE TOP ↑
           </button>

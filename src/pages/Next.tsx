@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Breadcrumb } from '../components/ui'
 import { ImageViewer } from '../components/ImageViewer'
+import { contentToHtml } from '../data/newsSheet'
 import { NEXT_STAGE as S } from '../data/site'
 import { Page } from '../types/page'
 
@@ -380,7 +381,8 @@ export default function Next({ onNavigate }: Props) {
               <h2 className="font-display text-[18px]">ご来場のみなさまへ</h2>
               <ul className="mt-4 list-disc space-y-1.5 pl-5 text-[13px] text-ink/80">
                 {S.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  // [文字](URL) と書くとリンクになる（お知らせと同じ書き方）
+                  <li key={n} dangerouslySetInnerHTML={{ __html: contentToHtml(n, '') }} />
                 ))}
               </ul>
             </div>
