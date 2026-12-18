@@ -1,5 +1,5 @@
 import './style.css'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { Header } from './components/Header'
@@ -13,52 +13,46 @@ import { News } from './pages/News'
 import { NewsDetail } from './pages/NewsDetail'
 import Special from './pages/Special'
 import { Page } from './types/page'
+import { Location, parseLocation, pathFor, titleFor } from './router'
 
-// URL の # で直接開けるページ（QRコード用）。例：…/NeoKawasou/#/special
-const HASH_PAGES: Partial<Record<string, Page>> = {
-  '#/special': 'special',
-}
-// QRコードの URL（…/NeoKawasou/qr/）
-// 本番では public/qr/index.html が #/special へ移動させる。開発サーバーでは直接ここに来るので、ここでも特典ページにする
-const isQrPath = () => /\/qr\/?$/.test(window.location.pathname)
-
-const pageFromHash = (): Page => {
-  if (isQrPath()) {
-    history.replaceState(null, '', `${import.meta.env.BASE_URL}#/special`)
-    return 'special'
-  }
-  return HASH_PAGES[window.location.hash] ?? 'home'
-}
+// 「戻る」で前のページに戻ったとき、スクロール位置はこちらで戻す
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 
 function App() {
-  const [page, setPage] = useState<Page>(pageFromHash)
-  const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null)
+  const [loc, setLoc] = useState<Location>(parseLocation)
+  const { page, newsId } = loc
 
-  // 開いたまま URL の # が変わったとき（同じタブで QR を読んだときなど）にも切り替える
-  // ただし #/special のように決まった # のときだけ。ページ内の # では切り替えない
+  // ブラウザの「戻る」「進む」：URL からページを読み直し、そのページで見ていた位置に戻す
   useEffect(() => {
-    const onHash = () => {
-      const target = HASH_PAGES[window.location.hash]
-      if (target) setPage(target)
+    const onPop = () => {
+      setLoc(parseLocation())
+      const y = (history.state as { scroll?: number } | null)?.scroll ?? 0
+      // 画面が描き変わってからスクロールする
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior })))
     }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  // ページを切り替えたら一番上から表示する
-  const navigate = (next: Page) => {
-    setPage(next)
-    // 特典ページから他へ移ったら、URL の #/special を消しておく
-    if (window.location.hash && HASH_PAGES[window.location.hash] !== next) {
-      history.replaceState(null, '', window.location.pathname + window.location.search)
+  // ページを切り替える：URL を変えて履歴に残し、一番上から表示する
+  const go = useCallback((next: Page, id: string | null = null) => {
+    const url = pathFor(next, id)
+    if (url !== window.location.pathname) {
+      // 今のページで見ていた位置を覚えておく（「戻る」で使う）
+      history.replaceState({ ...(history.state ?? {}), scroll: window.scrollY }, '')
+      history.pushState({ scroll: 0 }, '', url)
     }
+    setLoc({ page: next, newsId: id })
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-  }
+  }, [])
 
-  const openNews = (id: string) => {
-    setSelectedNewsId(id)
-    navigate('newsDetail')
-  }
+  const navigate = useCallback((next: Page) => go(next), [go])
+  const openNews = useCallback((id: string) => go('newsDetail', id), [go])
+
+  // ブラウザのタブのページ名（記事ページは NewsDetail が記事名に変える）
+  useEffect(() => {
+    if (page !== 'newsDetail') document.title = titleFor(page)
+  }, [page])
 
   let content
   switch (page) {
@@ -75,13 +69,8 @@ function App() {
       content = <News onSelectNews={openNews} onNavigate={navigate} />
       break
     case 'newsDetail':
-      content = selectedNewsId && (
-        <NewsDetail
-          id={selectedNewsId}
-          onBack={() => navigate('news')}
-          onSelectNews={openNews}
-          onNavigate={navigate}
-        />
+      content = newsId && (
+        <NewsDetail id={newsId} onBack={() => navigate('news')} onSelectNews={openNews} onNavigate={navigate} />
       )
       break
     case 'special':

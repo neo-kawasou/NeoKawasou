@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Google Search Console に登録するサイトの地図。ページは1つ（中のページはサイト内で切り替わる） -->
+<!-- Google Search Console に登録するサイトの地図。ページを増やしたら src/data/routes.json と一緒にここにも足す -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://neo-kawasou.github.io/NeoKawasou/</loc>
-    <changefreq>weekly</changefreq>
-  </url>
+  <url><loc>https://neo-kawasou.github.io/NeoKawasou/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://neo-kawasou.github.io/NeoKawasou/next/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://neo-kawasou.github.io/NeoKawasou/news/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://neo-kawasou.github.io/NeoKawasou/about/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://neo-kawasou.github.io/NeoKawasou/contact/</loc><changefreq>monthly</changefreq></url>
 </urlset>

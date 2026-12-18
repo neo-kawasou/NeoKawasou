@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NewsItem, contentToHtml, formatDate, isNew } from '../data/newsSheet'
 import { useNews } from '../data/useNews'
 import { ImageViewer } from '../components/ImageViewer'
@@ -105,6 +105,11 @@ export function NewsDetail({ id, onBack, onSelectNews, onNavigate }: Props) {
 
   const index = items.findIndex((n) => n.id === id)
   const news = items[index]
+
+  // ブラウザのタブのページ名を記事のタイトルにする
+  useEffect(() => {
+    document.title = news ? `${news.title}｜ネオ・カワソウ` : 'お知らせ｜ネオ・カワソウ'
+  }, [news])
 
   const breadcrumb = (
     <nav className="container-site max-w-[800px] pt-5 md:pt-6 text-[11px] text-ink/60" aria-label="現在地">

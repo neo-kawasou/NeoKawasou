@@ -1,0 +1,40 @@
+{
+  "site": "https://neo-kawasou.github.io/NeoKawasou/",
+  "routes": [
+    {
+      "page": "home",
+      "path": "",
+      "title": "ネオ・カワソウ｜公式サイト"
+    },
+    {
+      "page": "next",
+      "path": "next",
+      "title": "次回公演｜ネオ・カワソウ",
+      "description": "演劇集団ネオ・カワソウの次回公演の日時・会場・料金・アクセスのご案内です。"
+    },
+    {
+      "page": "news",
+      "path": "news",
+      "title": "お知らせ｜ネオ・カワソウ",
+      "description": "演劇集団ネオ・カワソウからのお知らせ一覧です。"
+    },
+    {
+      "page": "about",
+      "path": "about",
+      "title": "ネオ・カワソウについて｜ネオ・カワソウ",
+      "description": "2025年9月に結成された、とある高校演劇部のOG・OBを主軸に構成された演劇集団ネオ・カワソウの紹介と、これまでの公演です。"
+    },
+    {
+      "page": "contact",
+      "path": "contact",
+      "title": "お問い合わせ｜ネオ・カワソウ",
+      "description": "演劇集団ネオ・カワソウへのお問い合わせはこちらから。"
+    },
+    {
+      "page": "special",
+      "path": "special",
+      "title": "ご購入者様限定ページ｜ネオ・カワソウ",
+      "noindex": true
+    }
+  ]
+}
